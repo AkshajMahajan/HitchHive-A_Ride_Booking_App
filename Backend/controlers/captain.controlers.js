@@ -71,24 +71,6 @@ module.exports.getprofile = async (req, res, next) => {
 
 module.exports.logoutcaptain = async (req, res, next) => {
     res.clearCookie('token');
-    const token = req.cookies?.token || 
-        (req.headers.authorization && req.headers.authorization.split(" ")[1]);
-
-    if (!token) {
-        return res.status(400).json({ error: "No token provided" });
-    }
-
-    try {
-        await blacklistTokenSchema.create({ token }); // Ensure blacklist model is defined
-        res.status(200).json({ message: "User logged out successfully" });
-    } catch (error) {
-        console.error("Logout Error:", error);
-        res.status(500).json({ error: "Internal Server Error" });
-    }
-};
-
-module.exports.logoutcaptain = async (req, res, next) => {
-    res.clearCookie('token');
     
     const token = req.cookies?.token || 
         (req.headers.authorization && req.headers.authorization.split(" ")[1]);
@@ -99,8 +81,9 @@ module.exports.logoutcaptain = async (req, res, next) => {
 
     try {
         // Save token in blacklist
-        const blacklistedToken = await blacklistTokenSchema.create({ token });
-        console.log(" Blacklisted Token Saved:", blacklistedToken);
+        await blacklistTokenSchema.create({ token });
+        // A logged out captain must stop receiving ride requests
+        await captainmodel.updateOne({ _id: req.captain._id }, { status: 'inactive' });
 
         res.status(200).json({ message: "User logged out successfully" });
     } catch (error) {

@@ -1,56 +1,46 @@
-import React, { useContext, useState, useEffect } from "react";
-import { Userdatacontext } from "../context/Usercontext";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { Userdatacontext } from "../context/Usercontext";
+import { errorMessage, tokenKey, userApi } from "../lib/api";
 
 const UserProtectedWrap = ({ children }) => {
   const navigate = useNavigate();
-  const { user, setuser } = useContext(Userdatacontext);
-  const [token, setToken] = useState(localStorage.getItem("token")); // Track token in state
-  const [loading, setLoading] = useState(true);
+  const { setuser } = useContext(Userdatacontext);
+  const [state, setState] = useState({ loading: true, error: "" });
 
   useEffect(() => {
-    if (!token) {
+    if (!localStorage.getItem(tokenKey.user)) {
       navigate("/user-login");
       return;
     }
-
-    const fetchUser = async () => {
-      try {
-        const response = await axios.get(`${import.meta.env.VITE_BASE_URL}/users/profile`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (response.status === 200) {
-          setuser(response.data.user);
+    userApi
+      .get("/users/profile")
+      .then(({ data }) => {
+        setuser(data);
+        setState({ loading: false, error: "" });
+      })
+      .catch((error) => {
+        // Only log out when the session is really over, not when the network drops
+        if (error.response?.status === 401) {
+          localStorage.removeItem(tokenKey.user);
+          navigate("/user-login");
+        } else {
+          setState({ loading: false, error: errorMessage(error) });
         }
-      } catch (error) {
-        console.error("Error fetching user:", error);
-        localStorage.removeItem("token");
-        setToken(null); // Update state when token is removed
-        navigate("/user-login");
-      } finally {
-        setLoading(false);
-      }
-    };
+      });
+  }, [navigate, setuser]);
 
-    fetchUser();
-  }, [token, navigate, setuser]); // React will re-run when `token` changes
-
-  // Listen for localStorage changes (handles logout from another tab too)
+  // Log out here too when the user logs out in another tab
   useEffect(() => {
-    const handleStorageChange = () => {
-      setToken(localStorage.getItem("token"));
+    const onStorage = () => {
+      if (!localStorage.getItem(tokenKey.user)) navigate("/user-login");
     };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [navigate]);
 
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
+  if (state.loading) return <div className="p-6">Loading...</div>;
+  if (state.error) return <div className="p-6 text-red-700">{state.error}</div>;
   return <>{children}</>;
 };
 

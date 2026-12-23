@@ -1,7 +1,8 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CaptainDataContext } from "../context/Captaincontext";
 import axios from "axios";
+import { BASE_URL, errorMessage as getErrorMessage, tokenKey } from "../lib/api";
 
 const CaptainSignup = () => {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ const CaptainSignup = () => {
   const [vehicleType, setVehicleType] = useState("");
   const [errorMessage, setErrorMessage] = useState(""); // For UI error handling
 
-  const { captain , setCaptain } = React.useContext(CaptainDataContext);
+  const { setCaptain } = React.useContext(CaptainDataContext);
   const navigate = useNavigate();
 
   const submithandler = async (e) => {
@@ -34,7 +35,6 @@ const CaptainSignup = () => {
     };
 
     try {
-      const BASE_URL = import.meta.env.VITE_BASE_URL;
       const response = await axios.post(
         `${BASE_URL}/captain/register`,
         captaindata,
@@ -43,12 +43,11 @@ const CaptainSignup = () => {
 
       if (response.status === 201) {
         setCaptain(response.data.captain);
-        localStorage.setItem("token", response.data.token);
+        localStorage.setItem(tokenKey.captain, response.data.token);
         navigate("/cstart");
       }
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || "Signup failed. Try again.");
-      console.error("Error:", error.response?.data || error.message);
+      setErrorMessage(getErrorMessage(error));
     }
   };
 

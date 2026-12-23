@@ -1,5 +1,4 @@
-import React from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import CaptainSignup from './pages/CaptainSignup'
 import Captainlogin from './pages/Captainlogin'
@@ -11,6 +10,7 @@ import Userlogout from './pages/Userlogout'
 import Captaainstart from './pages/Captaainstart'
 import Captainprotectedwrapper from './pages/Captainprotectedwrapper'
 import Captainlogout from './pages/Captainlogout'
+import RideHistory from './pages/RideHistory'
 
 
 const App = () => {
@@ -44,6 +44,17 @@ const App = () => {
             </Captainprotectedwrapper>
            } />
 
+           <Route path='/rides' element={
+            <Userprotedwrap>
+                <RideHistory key='user' role='user' />
+            </Userprotedwrap>
+           } />
+           <Route path='/captain-rides' element={
+            <Captainprotectedwrapper>
+                <RideHistory key='captain' role='captain' />
+            </Captainprotectedwrapper>
+           } />
+           <Route path='*' element={<Navigate to='/' replace />} />
         </Routes>
    
     </div>

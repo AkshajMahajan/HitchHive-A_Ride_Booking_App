@@ -2,41 +2,37 @@
 
 
 
-import React, { useState, useContext } from 'react';
+import { useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Userdatacontext } from '../context/Usercontext';
 import axios from 'axios';
+import { BASE_URL, errorMessage, tokenKey } from '../lib/api';
 
 const Userlogin = () => {
   const [email, setemail] = useState('');
   const [pass, setpass] = useState('');
-  const { user, setuser } = useContext(Userdatacontext);
+  const [error, setError] = useState('');
+  const { setuser } = useContext(Userdatacontext);
   const navigate = useNavigate();
 
   const submithandler = async (e) => {
     e.preventDefault();
+    setError('');
     
     const userdata = { email, password: pass };
-    console.log("Sending login data:", userdata);
 
     try {
-      const BASE_URL = import.meta.env.VITE_BASE_URL;
-      console.log("Base URL:", BASE_URL);
-
       const response = await axios.post(`${BASE_URL}/users/login`, userdata, {
         headers: { 'Content-Type': 'application/json' }
       });
 
-      console.log("Response status:", response.status);
-      console.log("Response data:", response.data);
-
       if (response.status === 200) {
         setuser(response.data.user);
-        localStorage.setItem('token', response.data.token);
+        localStorage.setItem(tokenKey.user, response.data.token);
         navigate("/start");
       }
     } catch (error) {
-      console.error("Login error:", error.response?.data || error.message);
+      setError(errorMessage(error));
     }
 
     setemail('');
@@ -50,6 +46,10 @@ const Userlogin = () => {
         
         <h2 className='text-2xl font-bold text-center mb-6'>Log In to Your Account</h2>
         
+        {error && (
+          <p className="text-red-500 text-center mb-4">{error}</p>
+        )}
+
         <form onSubmit={submithandler}>
           <label className='block mb-2 text-gray-700'>Email</label>
           <input 

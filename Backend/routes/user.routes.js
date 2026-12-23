@@ -3,6 +3,7 @@ const router = express.Router();//idhr se udhr jane ke liye
 const {body} = require('express-validator');
 const usercontrolers = require('../controlers/user.controlers')
 const authmiddleware = require('../middlewares/auth.mddlewares');
+const wrap = require('../utils/asynchandler');
 
 router.get('/test', (req, res) => {
     console.log("Test route hit");
@@ -21,7 +22,7 @@ router.post('/register', (req, res, next) => {
         }
         return true;
     })
-], usercontrolers.registeruser);
+], wrap(usercontrolers.registeruser));
 
 
 
@@ -32,11 +33,11 @@ router.post('/login', (req, res, next) => {
 } , [
     body('email').isEmail().withMessage('Invalid Email'),
     body('password').isLength({ min: 6 }).withMessage('Password must be 6 characters long')
-], usercontrolers.loginuser);
+], wrap(usercontrolers.loginuser));
 
 
-router.get('/profile', authmiddleware.authuser, usercontrolers.getprofile);
-router.get('/logout', authmiddleware.authuser, usercontrolers.logoutuser);
+router.get('/profile', authmiddleware.authuser, wrap(usercontrolers.getprofile));
+router.get('/logout', authmiddleware.authuser, wrap(usercontrolers.logoutuser));
 
 
 

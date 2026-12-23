@@ -1,22 +1,24 @@
-import React, { useState , useContext } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { BASE_URL, errorMessage, tokenKey } from '../lib/api';
 import {Userdatacontext} from '../context/Usercontext.jsx'
 
 
 const UserSignup = () => {
   const [email, setemail] = useState('');
   const [pass, setpass] = useState('');
-  const [userdata, setuserdata] = useState({});
+  const [error, setError] = useState('');
   const [firstname, setfirstname] = useState('');
   const [lastname, setlastname] = useState('');
 
   const navigate = useNavigate();
-  const {user, setuser} = React.useContext(Userdatacontext);
+  const {setuser} = React.useContext(Userdatacontext);
 
   const submithandler = async (e) => {
     e.preventDefault();
+    setError('');
   
     const newuser = {
       fullname: {firstname : firstname , lastname:lastname}, // Combining first and last name
@@ -25,21 +27,18 @@ const UserSignup = () => {
     };
   
     try {
-      const BASE_URL = import.meta.env.VITE_BASE_URL; // Load from env
-      console.log("Base URL:", import.meta.env.VITE_BASE_URL);
       const response = await axios.post(`${BASE_URL}/users/register`, newuser, {
        headers: { 'Content-Type': 'application/json' }
 });
   
-      console.log(response.data);
-  
       if (response.status === 201) {
         setuser(response.data.user);
-        localStorage.setItem("token", response.data.token);
+        localStorage.setItem(tokenKey.user, response.data.token);
         navigate("/start");
       }
     } catch (error) {
-      console.error("Error:", error.response?.data || error.message);
+      setError(errorMessage(error));
+      return; // keep what was typed so it can be corrected
     }
   
     setfirstname("");
@@ -55,6 +54,10 @@ const UserSignup = () => {
         <img src="/images/hitchhive-logo.png" alt="HitchHive Logo" className="w-16 mx-auto mb-4" />
 
         <h2 className="text-2xl font-bold text-center mb-6">HitchHive Welcomes You!</h2>
+
+        {error && (
+          <p className="text-red-500 text-center mb-4">{error}</p>
+        )}
 
         <form onSubmit={submithandler}>
           <label className="block mb-2 text-gray-700">Name</label>

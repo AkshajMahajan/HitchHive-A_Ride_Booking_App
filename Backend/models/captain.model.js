@@ -68,6 +68,9 @@ const captainschema = new mongoose.Schema({
         longi:{
             type:Number,
         }
+    },
+    locationAt:{
+        type:Date,//last time the captain's phone sent a location
     }
 
 
@@ -89,6 +92,14 @@ captainschema.statics.hashpassword = async function(password){
     return await bcrypt.hash(password , 10);//10 is the number of rounds When a user registers, their password is hashed and stored in the database. The number of rounds is the number of times the password is hashed. The more rounds, the more secure the password is. The default number of rounds is 10.
 }//Salt rounds determine how many times the hashing algorithm will process the password before producing the final hashed value Higher salt rounds = More secure, but slower.Lower salt rounds = Faster, but less secure
 
+
+// Never send the password hash to the browser, even when it was selected for login
+captainschema.set('toJSON', {
+    transform: (doc, ret) => {
+        delete ret.password;
+        return ret;
+    }
+});
 
 const captainmodel = mongoose.model('captain' , captainschema);
 module.exports = captainmodel;

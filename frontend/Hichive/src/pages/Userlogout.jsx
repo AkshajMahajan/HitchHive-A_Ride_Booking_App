@@ -1,28 +1,22 @@
- import React from 'react'
- import axios from 'axios';
- import { useNavigate } from 'react-router-dom';
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { userApi, tokenKey } from "../lib/api";
 
- 
- const Userlogout = () => {
-    const navigate = useNavigate();
+const Userlogout = () => {
+  const navigate = useNavigate();
 
-    const token = localStorage.getItem('token');
-    axios.get(`${import.meta.env.VITE_BASE_URL}/users/logout`, {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    }).then((response)=>{
-        console.log(response.data);
-        localStorage.removeItem('token');
-        navigate('/user-login');
-    })
+  useEffect(() => {
+    // Leave this device logged out even if the server can't be reached
+    userApi
+      .get("/users/logout")
+      .catch((error) => console.error("Logout error:", error.message))
+      .finally(() => {
+        localStorage.removeItem(tokenKey.user);
+        navigate("/user-login");
+      });
+  }, [navigate]);
 
-   return (
-     <div>
-       
-     </div>
-   )
- }
- 
- export default Userlogout
- 
+  return <div className="p-6">Logging out...</div>;
+};
+
+export default Userlogout;

@@ -43,6 +43,14 @@ userSchema.statics.hashpassword = async function (password)
     return await bcrypt.hash(password , 10);
 }
 
+// Never send the password hash to the browser, even when it was selected for login
+userSchema.set('toJSON', {
+    transform: (doc, ret) => {
+        delete ret.password;
+        return ret;
+    }
+});
+
 const usermodel = mongoose.model('user' , userSchema);
 
 module.exports = usermodel;
